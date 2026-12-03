@@ -1,0 +1,21 @@
+# mcp-recon scope file
+#
+# ACTIVE PROBES ONLY RUN AGAINST TARGETS LISTED BELOW.
+# Add a target only after you have written authorization to test it.
+# Passive inventory (list_tools) is gated by this file too.
+
+allow:
+  local:
+    - command: ".venv/bin/python"
+      args: ["lab/vuln_server.py"]
+      note: "Deliberately vulnerable local lab. Safe to attack."
+    - command: ".venv/bin/python"
+      args: ["lab/safe_server.py"]
+      note: "Hardened local lab. Used to calibrate false positives."
+
+  remote:
+    # Uncomment and edit only for a target you are authorized to test:
+    # - url: "https://mcp.example.com/mcp"
+    #   note: "authorized under <program/engagement>, scope confirmed <date>"
+    - url: "http://127.0.0.1:8000/mcp"
+      note: "Local lab when started in streamable-http mode."

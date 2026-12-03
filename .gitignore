@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# Never commit run output or real evidence by accident.
+evidence/*
+!evidence/.gitkeep
+findings.md
