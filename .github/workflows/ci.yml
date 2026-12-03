@@ -23,10 +23,10 @@ jobs:
       - name: Compile check
         run: python -m compileall -q mcp_recon lab target tests
 
-      - name: End-to-end (stdio: traversal, injection, ssrf, poisoning, approval, authz, rugpull)
+      - name: "End-to-end (stdio: traversal, injection, ssrf, poisoning, approval, authz, rugpull)"
         run: python tests/run_e2e.py
 
-      - name: End-to-end (remote: CORS, OAuth redirect_uri, token passthrough, shadowing)
+      - name: "End-to-end (remote: CORS, OAuth redirect_uri, token passthrough, shadowing)"
         run: python tests/run_remote_e2e.py
 
   sarif:
