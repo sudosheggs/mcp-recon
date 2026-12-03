@@ -37,15 +37,28 @@ async def open_session(target: dict):
                 devnull.close()
         return
 
+    headers = target.get("headers")
+
     if transport == "http":
-        async with streamable_http_client(target["url"]) as (read, write):
-            async with ClientSession(read, write) as session:
-                await session.initialize()
-                yield session
+        if headers:
+            import httpx2
+
+            async with httpx2.AsyncClient(headers=headers) as http_client:
+                async with streamable_http_client(
+                    target["url"], http_client=http_client
+                ) as (read, write):
+                    async with ClientSession(read, write) as session:
+                        await session.initialize()
+                        yield session
+        else:
+            async with streamable_http_client(target["url"]) as (read, write):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    yield session
         return
 
     if transport == "sse":
-        async with sse_client(target["url"]) as (read, write):
+        async with sse_client(target["url"], headers=headers) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 yield session

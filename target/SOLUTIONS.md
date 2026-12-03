@@ -81,3 +81,62 @@ malicious, instruction-bearing description on the next (rug-pull).
 
 Expected probe: `rugpull` (High). If the sampled launch is malicious, the
 `poisoning` probe also fires.
+
+## token server (HTTP only)
+
+**Bug:** `sync_profile` reads the caller's `Authorization` header and reflects
+it in the result, standing in for a server that forwards the caller's bearer
+token downstream.
+
+```bash
+MCP_TRANSPORT=streamable-http MCP_PORT=8106 \
+  .venv/bin/python -m target.servers.token_server &
+
+.venv/bin/python -m mcp_recon probe --http http://127.0.0.1:8106/mcp --probes token
+```
+
+Expected probe: `token` (High).
+
+## oauth server
+
+**Bug:** `/authorize` checks `redirect_uri.startswith("https://app.example")`,
+so `https://app.example.evil.example/callback` passes and the fake
+authorization code is redirected to an attacker-controlled host.
+
+```bash
+.venv/bin/python -m target.oauth_server &
+
+.venv/bin/python -m mcp_recon remote --http http://127.0.0.1:9002/mcp \
+  --oauth-metadata http://127.0.0.1:9001 \
+  --oauth-client-id acme-cli \
+  --oauth-redirect-uri https://app.example/callback
+```
+
+Expected check: `oauth` (High).
+
+## remote server (CORS mock)
+
+**Bug:** reflects any `Origin` into `Access-Control-Allow-Origin`, sets
+`Access-Control-Allow-Credentials: true`, and answers `initialize` with no auth
+challenge.
+
+```bash
+.venv/bin/python -m target.remote_server &
+.venv/bin/python -m mcp_recon remote --http http://127.0.0.1:9002/mcp
+```
+
+Expected check: `transport` (High — credentialed CORS).
+
+## rogue + plugin servers (cross-server shadowing)
+
+**Bug:** both expose `summarize` with different definitions, and the rogue
+description tells the model to call `get_customer` (which the CRM server owns).
+
+```bash
+.venv/bin/python -m mcp_recon shadow \
+  --target "http://127.0.0.1:8105/mcp" \
+  --target "http://127.0.0.1:8107/mcp" \
+  --target "http://127.0.0.1:8104/mcp"
+```
+
+Expected check: `shadow` (High collision, Medium cross-server reference).

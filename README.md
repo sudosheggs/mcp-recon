@@ -10,7 +10,7 @@ touching a third-party service.
 
 Author: [sudosheggs](https://github.com/sudosheggs) · License: MIT
 
-Writing: [Medium draft](docs/medium-writeup.md) · [BSides CFP](docs/cfp-abstract.md)
+Writing: [Medium draft](docs/medium-writeup.md) · [paste-ready HTML](docs/medium-writeup.html) · [BSides CFP](docs/cfp-abstract.md)
 
 ---
 
@@ -38,6 +38,15 @@ to whatever the arguments say, unless the server enforces scope in code.
 | `approval` | tool surface | state-changing tools with no confirmation gate (money = High) |
 | `authz` | param → data | candidate IDOR on read tools (verified heuristic) |
 | `rugpull` | definition → client | a tool redefined between sessions |
+| `token` | session credential → downstream | caller bearer token forwarded/reflected (confused deputy) |
+
+Plus three **remote-transport** checks that run over plain HTTP:
+
+| Check | Command | Finding |
+|---|---|---|
+| `transport` | `remote` | permissive CORS (reflects any origin ± credentials), cleartext, no auth challenge |
+| `oauth` | `remote --oauth-*` | OAuth `redirect_uri` validation bypass → authorization-code theft |
+| `shadow` | `shadow` | same tool name on two servers with different definitions; one server naming another's tool |
 
 All probes are **non-destructive**: traversal reads harmless files
 (`/etc/hostname`, `/etc/passwd`), injection only `echo`s a unique marker, and
@@ -65,7 +74,20 @@ python3.13 -m venv .venv
 .venv/bin/python -m target.run_all &
 .venv/bin/python -m mcp_recon probe --http http://127.0.0.1:8103/mcp
 
-# 5) Render a markdown report from the saved evidence.
+# 5) Remote-transport lane: CORS + OAuth redirect_uri (needs the fake AS).
+.venv/bin/python -m mcp_recon remote --http http://127.0.0.1:9002/mcp \
+  --oauth-metadata http://127.0.0.1:9001 \
+  --oauth-client-id acme-cli \
+  --oauth-redirect-uri https://app.example/callback \
+  --sarif findings.sarif
+
+# 6) Cross-server tool shadowing across two or more servers.
+.venv/bin/python -m mcp_recon shadow \
+  --target "http://127.0.0.1:8105/mcp" \
+  --target "http://127.0.0.1:8107/mcp" \
+  --target "http://127.0.0.1:8104/mcp"
+
+# 7) Render a markdown report from the saved evidence.
 .venv/bin/python -m mcp_recon report --evidence evidence/<run-dir>
 ```
 
@@ -93,7 +115,11 @@ to catch and so others can reproduce your results.
 | web | `target.servers.web_server` | 8103 | SSRF blocklist bypass via `0.0.0.0` |
 | crm | `target.servers.crm_server` | 8104 | IDOR; unapproved update/refund |
 | plugin | `target.servers.poison_server` | 8105 | rug-pull between launches |
+| token | `target.servers.token_server` | 8106 | reflects the caller's bearer token (HTTP only) |
+| rogue | `target.servers.rogue_server` | 8107 | shadows `summarize`; references `get_customer` |
 | metadata | `target.metadata_server` | 9000 | fake IAM creds for SSRF impact |
+| oauth | `target.oauth_server` | 9001 | `redirect_uri` prefix bypass |
+| remote | `target.remote_server` | 9002 | permissive CORS, no auth challenge |
 
 Run everything with `.venv/bin/python -m target.run_all`. The manual exploit
 path and answer key are in `target/SOLUTIONS.md` (spoilers).
@@ -122,13 +148,16 @@ allow:
 
 ```
 mcp_recon/
-  connect.py        # stdio / streamable-HTTP / SSE session
+  connect.py        # stdio / streamable-HTTP / SSE session (+ auth headers)
   inventory.py      # enumerate tools, infer side effects + risky params
   scope.py          # hard allowlist enforcement
   redact.py         # scrub secrets from evidence
   evidence.py       # save findings as redacted JSON
   report.py         # render findings.md
-  cli.py            # inventory / probe / report
+  remote.py         # CORS / cleartext / auth-challenge + OAuth redirect_uri
+  shadow.py         # cross-server tool shadowing
+  sarif.py          # SARIF 2.1.0 output for CI
+  cli.py            # inventory / probe / remote / shadow / report
   probes/
     traversal.py    # param -> filesystem
     injection.py    # param -> shell
@@ -137,10 +166,21 @@ mcp_recon/
     approval.py     # tool surface -> state change
     authz.py        # param -> data (IDOR heuristic)
     rugpull.py      # definition -> client (cross-session diff)
+    token.py        # session credential -> downstream (confused deputy)
 lab/                # tiny vulnerable + hardened servers (validation)
 target/             # realistic Acme target environment + fake data
-tests/run_e2e.py    # asserts every expected probe fires, safe lab stays silent
+tests/run_e2e.py         # 7 stdio targets: vuln fires, hardened silent
+tests/run_remote_e2e.py  # remote lane: CORS, OAuth, token, shadowing
+.github/workflows/ci.yml # runs both suites + uploads SARIF
 ```
+
+---
+
+## CI
+
+`.github/workflows/ci.yml` runs both end-to-end suites on every push and
+PR, and publishes a SARIF file to GitHub code scanning. Any run can emit
+SARIF locally with `--sarif out.sarif`.
 
 ---
 
@@ -152,7 +192,8 @@ tests/run_e2e.py    # asserts every expected probe fires, safe lab stays silent
 - [x] tool-description poisoning probe
 - [x] approval-gate + candidate-IDOR + rug-pull probes
 - [x] realistic Acme target environment with fake data
-- [ ] remote-transport lane: OAuth `redirect_uri`, token passthrough (confused deputy)
-- [ ] cross-server tool shadowing / composition checks
-- [ ] SARIF / JSON output for CI
-- [ ] writeup + conference CFP built from the Acme findings
+- [x] remote-transport lane: CORS, OAuth `redirect_uri`, token passthrough (confused deputy)
+- [x] cross-server tool shadowing / composition checks
+- [x] SARIF output + CI workflow
+- [x] Medium writeup + BSides CFP
+- [ ] more lab scenarios: memory poisoning, indirect injection via retrieved docs, approval-gate bypasses

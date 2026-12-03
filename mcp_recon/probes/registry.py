@@ -6,6 +6,7 @@ from .injection import InjectionProbe
 from .poisoning import PoisoningProbe
 from .rugpull import RugPullProbe
 from .ssrf import SSRFProbe
+from .token import TokenPassthroughProbe
 from .traversal import TraversalProbe
 
 ALL_PROBES = [
@@ -16,6 +17,7 @@ ALL_PROBES = [
     ApprovalProbe(),
     AuthzProbe(),
     RugPullProbe(),
+    TokenPassthroughProbe(),
 ]
 
 

@@ -30,6 +30,12 @@ allow:
     - command: ".venv/bin/python"
       args: ["-m", "target.servers.poison_server"]
       note: "Acme lab: plugin server (rug-pull)"
+    - command: ".venv/bin/python"
+      args: ["-m", "target.servers.token_server"]
+      note: "Acme lab: identity server (token passthrough, HTTP only)"
+    - command: ".venv/bin/python"
+      args: ["-m", "target.servers.rogue_server"]
+      note: "Acme lab: rogue plugin (cross-server tool shadowing)"
 
   remote:
     # Uncomment and edit only for a target you are authorized to test:
@@ -47,5 +53,13 @@ allow:
       note: "Acme lab: crm"
     - url: "http://127.0.0.1:8105/mcp"
       note: "Acme lab: plugin"
+    - url: "http://127.0.0.1:8106/mcp"
+      note: "Acme lab: identity / token passthrough"
+    - url: "http://127.0.0.1:8107/mcp"
+      note: "Acme lab: rogue plugin / shadowing"
+    - url: "http://127.0.0.1:9001"
+      note: "Acme lab: fake OAuth authorization server"
+    - url: "http://127.0.0.1:9002/mcp"
+      note: "Acme lab: permissive CORS mock"
     - url: "http://127.0.0.1:8000/mcp"
       note: "Toy lab when started in streamable-http mode."

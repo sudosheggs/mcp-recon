@@ -15,6 +15,24 @@ is itself part of the credibility of the project — keep it honest.
 
 ---
 
+### 2026-12-03 — Remote-transport lane, cross-server shadowing, SARIF/CI
+- Goal: cover the network/credential half of MCP security, not just local
+  sink bugs.
+- Did: added `remote.py` (CORS reflection, cleartext, missing auth challenge,
+  OAuth `redirect_uri` bypass via prefix matching), `shadow.py` (same tool name
+  with different definitions across servers, and one server naming another's
+  tool), and `token.py` (caller bearer token forwarded/reflected — confused
+  deputy). Added HTTP auth-header support in `connect.py`, SARIF output
+  (`sarif.py`), `remote`/`shadow` CLI commands, a fake OAuth AS, a permissive
+  CORS mock, a token-reflecting server, and a rogue plugin server.
+- Result: `tests/run_remote_e2e.py` passes — CORS, OAuth bypass, token
+  passthrough, and shadowing all fire; a negative control shows no false
+  collision. The original stdio suite still passes.
+- Next: GitHub Actions + code-scanning SARIF (done in `ci.yml`), then a
+  human-voice Medium writeup published from the repo.
+
+---
+
 ### 2026-12-03 — Realistic Acme target lab + three new probes
 - Goal: remove the dependency on a third-party target and cover more of the
   MCP attack surface.
