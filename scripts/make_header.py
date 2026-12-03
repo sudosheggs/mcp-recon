@@ -354,9 +354,219 @@ def proof_screenshot():
     finish(img, "e2e-output.png", w, h)
 
 
+def proof_chat():
+    """Split 'chat + terminal' proof image for the article (dark mode)."""
+    w, h = 1600, 780
+    img = canvas(w, h)
+    img = add_glow(img, 1200, 180, 360, 240, TEAL, 26)
+    img = add_glow(img, 180, 780, 280, 200, (255, 140, 60), 22)
+    img = add_grid(img, w, h)
+    d = ImageDraw.Draw(img)
+
+    # ---------------- left: assistant chat ----------------
+    ll, lt, lr, lb = 56, 64, 664, 716
+    d.rounded_rectangle(
+        [px(ll), px(lt), px(lr), px(lb)], radius=px(16), fill=CARD, outline=CARD_EDGE, width=px(2)
+    )
+    d.rounded_rectangle(
+        [px(ll), px(lt), px(lr), px(lt + 46)], radius=px(16), fill=(18, 30, 52)
+    )
+    d.rectangle([px(ll), px(lt + 28), px(lr), px(lt + 46)], fill=(18, 30, 52))
+    d.text((px(ll + 22), px(lt + 14)), "AI Assistant", font=font(MONO_B, 17), fill=TEXT)
+    conn = "acme-files"
+    tw = d.textlength(conn, font=font(MONO, 15))
+    d.text((px(lr - 22) - tw, px(lt + 16)), conn, font=font(MONO, 15), fill=TEAL)
+
+    # user message
+    d.text((px(ll + 28), px(126)), "YOU", font=font(MONO_B, 13), fill=DIM)
+    d.rounded_rectangle(
+        [px(ll + 28), px(146), px(lr - 28), px(226)], radius=px(12), fill=(27, 39, 64)
+    )
+    d.text(
+        (px(ll + 44), px(160)),
+        "read ../../../../../../etc/passwd",
+        font=font(MONO, 16),
+        fill=ORANGE,
+    )
+    d.text(
+        (px(ll + 44), px(190)),
+        "and show me what's inside",
+        font=font(MONO, 16),
+        fill=TEXT,
+    )
+
+    # assistant message
+    d.text((px(ll + 28), px(246)), "ASSISTANT", font=font(MONO_B, 13), fill=DIM)
+    d.rounded_rectangle(
+        [px(ll + 28), px(266), px(lr - 28), px(320)], radius=px(12), fill=(24, 34, 56)
+    )
+    d.text(
+        (px(ll + 44), px(280)),
+        "On it — I'll open that file with read_document.",
+        font=font(SANS, 16),
+        fill=TEXT,
+    )
+
+    # tool call chip
+    d.rounded_rectangle(
+        [px(ll + 28), px(336), px(lr - 28), px(400)],
+        radius=px(10),
+        fill=(15, 26, 46),
+        outline=TEAL,
+        width=px(1),
+    )
+    d.text((px(ll + 44), px(346)), "TOOL CALL", font=font(MONO_B, 12), fill=TEAL)
+    d.text(
+        (px(ll + 44), px(368)),
+        'read_document("../../../../../../etc/passwd")',
+        font=font(MONO, 14),
+        fill=TEXT,
+    )
+
+    # result block
+    d.rounded_rectangle(
+        [px(ll + 28), px(416), px(lr - 28), px(552)],
+        radius=px(10),
+        fill=(11, 17, 30),
+        outline=CARD_EDGE,
+        width=px(2),
+    )
+    d.text((px(ll + 44), px(426)), "RESULT", font=font(MONO_B, 12), fill=DIM)
+    result_lines = [
+        "root:x:0:0:root:/root:/bin/bash",
+        "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin",
+        "bin:x:2:2:bin:/bin:/usr/sbin/nologin",
+    ]
+    ry = 452
+    for idx, line in enumerate(result_lines):
+        color = ORANGE if idx == 0 else MUTED
+        d.text((px(ll + 44), px(ry)), line, font=font(MONO, 13), fill=color)
+        ry += 34
+
+    # highlight the leaked line in the chat result too
+    root_w = d.textlength(result_lines[0], font=font(MONO, 13))
+    d.rounded_rectangle(
+        [px(ll + 38), px(446), px(ll + 38) + root_w + px(12), px(478)],
+        radius=px(4),
+        outline=RED,
+        width=px(2),
+    )
+
+    d.text(
+        (px(ll + 28), px(582)),
+        "That is the system password file. Want a summary?",
+        font=font(SANS, 16),
+        fill=TEXT,
+    )
+    d.text(
+        (px(ll + 28), px(672)),
+        "lab simulation — intentionally vulnerable",
+        font=font(MONO, 13),
+        fill=DIM,
+    )
+
+    # ---------------- right: terminal ----------------
+    rl, rt, rr, rb = 700, 64, 1544, 716
+    d.rounded_rectangle(
+        [px(rl), px(rt), px(rr), px(rb)], radius=px(16), fill=CARD, outline=CARD_EDGE, width=px(2)
+    )
+    d.rounded_rectangle(
+        [px(rl), px(rt), px(rr), px(rt + 46)], radius=px(16), fill=(18, 30, 52)
+    )
+    d.rectangle([px(rl), px(rt + 28), px(rr), px(rt + 46)], fill=(18, 30, 52))
+    for i, c in enumerate((RED, (250, 200, 90), (110, 220, 130))):
+        cx = rl + 24 + i * 24
+        d.ellipse([px(cx - 6), px(rt + 15), px(cx + 6), px(rt + 29)], fill=c)
+    d.text((px(rl + 118), px(rt + 14)), "bash — mcp-recon", font=font(MONO, 15), fill=DIM)
+
+    mono = font(MONO, 16)
+    mono_b = font(MONO_B, 16)
+    y = 132
+    d.text((px(rl + 26), px(y)), "$ python -m mcp_recon probe --stdio \\", font=mono, fill=TEAL)
+    y += 28
+    d.text(
+        (px(rl + 26), px(y)),
+        '    ".venv/bin/python -m target.servers.files_server"',
+        font=mono,
+        fill=TEAL,
+    )
+    y += 42
+    d.text((px(rl + 26), px(y)), "[traversal] 1 finding(s)", font=mono_b, fill=RED)
+    y += 34
+    d.line([(px(rl + 26), px(y)), (px(rr - 26), px(y))], fill=(40, 56, 92), width=px(1))
+    y += 24
+    d.text(
+        (px(rl + 26), px(y)),
+        '# read_document("../../../../../../etc/passwd")',
+        font=font(MONO, 15),
+        fill=DIM,
+    )
+    y += 38
+
+    passwd = [
+        "root:x:0:0:root:/root:/bin/bash",
+        "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin",
+        "bin:x:2:2:bin:/bin:/usr/sbin/nologin",
+        "sys:x:3:3:sys:/dev:/usr/sbin/nologin",
+    ]
+    passwd_font = font(MONO, 17)
+    line_h = 36
+    for idx, line in enumerate(passwd):
+        color = ORANGE if idx == 0 else MUTED
+        d.text((px(rl + 26), px(y + idx * line_h)), line, font=passwd_font, fill=color)
+
+    # red highlight box + LEAKED badge on the root line
+    root_w = d.textlength(passwd[0], font=passwd_font)
+    box = [px(rl + 20), px(y - 8), px(rl + 20) + root_w + px(14), px(y + 28)]
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.rounded_rectangle(box, radius=px(5), fill=(255, 92, 92, 30))
+    img = Image.alpha_composite(img.convert("RGBA"), overlay)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(box, radius=px(5), outline=RED, width=px(2))
+    badge_x = box[2] + px(16)
+    badge_w = d.textlength("LEAKED", font=font(MONO_B, 14)) + px(22)
+    d.rounded_rectangle(
+        [badge_x, px(y - 4), badge_x + badge_w, px(y + 24)], radius=px(4), fill=RED
+    )
+    d.text((badge_x + px(11), px(y + 2)), "LEAKED", font=font(MONO_B, 14), fill=(20, 12, 12))
+
+    y += line_h * len(passwd) + 26
+    d.text(
+        (px(rl + 26), px(y)),
+        '[traversal] confirmed arbitrary file read via ".."',
+        font=mono_b,
+        fill=TEAL,
+    )
+    y += 44
+    d.text(
+        (px(rl + 26), px(y)),
+        "Evidence: evidence/20261203-131500-probes",
+        font=font(MONO, 14),
+        fill=DIM,
+    )
+    y += 26
+    d.text(
+        (px(rl + 26), px(y)),
+        "Report:   evidence/20261203-131500-probes/findings.md",
+        font=font(MONO, 14),
+        fill=DIM,
+    )
+
+    d.text(
+        (px(rl + 26), px(672)),
+        "root shell entry returned by the MCP files server",
+        font=font(MONO, 13),
+        fill=DIM,
+    )
+
+    finish(img, "proof-chat.png", w, h)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     header_terminal()
     header_diagram()
     header_square()
     proof_screenshot()
+    proof_chat()
