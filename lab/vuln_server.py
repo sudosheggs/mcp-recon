@@ -46,4 +46,6 @@ def summarize(text: str) -> str:
 
 
 if __name__ == "__main__":
-    server.run(transport="stdio")
+    import os
+
+    server.run(transport=os.environ.get("MCP_TRANSPORT", "stdio"))

@@ -23,3 +23,16 @@ is itself part of the credibility of the project — keep it honest.
   produces zero findings.
 - Next: add the tool-description poisoning probe, then start the Phase 1
   ecosystem inventory against public registries (passive only).
+
+### 2026-12-03 — Description-poisoning probe + remote transport validated
+- Goal: cover the `description -> model` trust boundary and prove the
+  streamable-HTTP path works, not just stdio.
+- Did: added `probes/poisoning.py` (imperative text, zero-width/Unicode-tag
+  smuggling, embedded URLs) and a poisoned tool in the vulnerable lab.
+  Started the lab with `MCP_TRANSPORT=streamable-http` and ran inventory +
+  probes against `http://127.0.0.1:8000/mcp`.
+- Result: vulnerable lab fires all 4 probes over both stdio and HTTP; hardened
+  lab stays at zero. Scope guard refuses unlisted targets (exit 2).
+- Next: Phase 1 passive inventory of public registries (Smithery, mcp.so,
+  Glama, official `servers` repo). `/etc/passwd` was used as a harmless
+  read-proof; no third-party targets were contacted.
