@@ -44,14 +44,14 @@ def font(path: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, px(size))
 
 
-def canvas() -> Image.Image:
-    img = Image.new("RGB", (px(W), px(H)), BG)
+def canvas(w: int = W, h: int = H) -> Image.Image:
+    img = Image.new("RGB", (px(w), px(h)), BG)
     draw = ImageDraw.Draw(img)
     # vertical gradient
-    for y in range(px(H)):
-        t = y / px(H)
+    for y in range(px(h)):
+        t = y / px(h)
         color = tuple(int(BG[i] + (BG2[i] - BG[i]) * t) for i in range(3))
-        draw.line([(0, y), (px(W), y)], fill=color)
+        draw.line([(0, y), (px(w), y)], fill=color)
     return img
 
 
@@ -66,13 +66,13 @@ def add_glow(img: Image.Image, cx: float, cy: float, rx: float, ry: float, rgb, 
     return Image.alpha_composite(img.convert("RGBA"), overlay)
 
 
-def add_grid(img: Image.Image):
+def add_grid(img: Image.Image, w: int = W, h: int = H):
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
-    for x in range(0, W, 40):
-        d.line([(px(x), 0), (px(x), px(H))], fill=(120, 160, 220, 10))
-    for y in range(0, H, 40):
-        d.line([(0, px(y)), (px(W), px(y))], fill=(120, 160, 220, 10))
+    for x in range(0, w, 40):
+        d.line([(px(x), 0), (px(x), px(h))], fill=(120, 160, 220, 10))
+    for y in range(0, h, 40):
+        d.line([(0, px(y)), (px(w), px(y))], fill=(120, 160, 220, 10))
     return Image.alpha_composite(img, overlay)
 
 
@@ -91,8 +91,8 @@ def vtext(img: Image.Image, cx: float, cy: float, s: str, f, fill, bg=(13, 21, 3
     img.paste(label, pos, label)
 
 
-def finish(img: Image.Image, name: str):
-    img = img.convert("RGB").resize((W, H), Image.LANCZOS)
+def finish(img: Image.Image, name: str, w: int = W, h: int = H):
+    img = img.convert("RGB").resize((w, h), Image.LANCZOS)
     path = OUT / name
     img.save(path, "PNG", optimize=True)
     print("wrote", path)
@@ -242,7 +242,121 @@ def header_diagram():
     finish(img, "header-2.png")
 
 
+def header_square():
+    """1080x1080 crop for social posts (LinkedIn/X/Instagram)."""
+    size = 1080
+    img = canvas(size, size)
+    img = add_glow(img, 860, 260, 300, 260, TEAL, 40)
+    img = add_glow(img, 220, 980, 300, 220, (255, 140, 60), 28)
+    img = add_grid(img, size, size)
+    d = ImageDraw.Draw(img)
+
+    x = 80
+    d.text((px(x), px(96)), "MCP  SERVER  SECURITY", font=font(MONO_B, 18), fill=TEAL)
+    d.text((px(x), px(144)), "Your AI Assistant", font=font(BOLD, 52), fill=TEXT)
+    d.text((px(x), px(208)), "Can Read", font=font(BOLD, 52), fill=TEXT)
+    d.text((px(x), px(272)), "/etc/passwd", font=font(MONO_B, 58), fill=ORANGE)
+    d.text((px(x), px(384)), "A deliberately broken lab,", font=font(SANS, 23), fill=MUTED)
+    d.text((px(x), px(418)), "and a harness that proves it.", font=font(SANS, 23), fill=MUTED)
+
+    left, top, right, bottom = 80, 490, 1000, 880
+    d.rounded_rectangle(
+        [px(left), px(top), px(right), px(bottom)],
+        radius=px(16),
+        fill=CARD,
+        outline=CARD_EDGE,
+        width=px(2),
+    )
+    d.rounded_rectangle(
+        [px(left), px(top), px(right), px(top + 42)],
+        radius=px(16),
+        fill=(18, 30, 52),
+    )
+    d.rectangle([px(left), px(top + 26), px(right), px(top + 42)], fill=(18, 30, 52))
+    for i, c in enumerate((RED, (250, 200, 90), (110, 220, 130))):
+        cx = left + 24 + i * 24
+        d.ellipse([px(cx - 6), px(top + 15), px(cx + 6), px(top + 27)], fill=c)
+    d.text((px(left + 118), px(top + 12)), "mcp-recon — acme lab", font=font(MONO, 17), fill=DIM)
+
+    mono = font(MONO, 18)
+    mono_b = font(MONO_B, 18)
+    lines = [
+        ("$ read_document(\"../../secret/flag\")", TEAL, mono),
+        ("FLAG{mcp_lab_arbitrary_file_read}", ORANGE, mono_b),
+        ("", TEXT, mono),
+        ("$ fetch_page(\"http://0.0.0.0:9000\")", TEAL, mono),
+        ("AccessKeyId=ASIAFAKELABEXAMPLE", MUTED, mono),
+        ("", TEXT, mono),
+        ("$ issue_refund(\"1\", 5000)", TEAL, mono),
+        ("{\"ok\": true, \"refunded\": 5000}", MUTED, mono),
+    ]
+    y = top + 66
+    for text, color, f in lines:
+        if text:
+            d.text((px(left + 26), px(y)), text, font=f, fill=color)
+        y += 36
+
+    d.text(
+        (px(x), px(978)),
+        "sudosheggs · github.com/sudosheggs/mcp-recon",
+        font=font(MONO, 19),
+        fill=DIM,
+    )
+    finish(img, "header-square.png", size, size)
+
+
+def proof_screenshot():
+    """A terminal-style image of the end-to-end run, for the article body."""
+    w, h = 1400, 640
+    img = canvas(w, h)
+    img = add_glow(img, 1150, 120, 320, 220, TEAL, 26)
+    img = add_grid(img, w, h)
+    d = ImageDraw.Draw(img)
+
+    left, top, right, bottom = 60, 54, 1340, 586
+    d.rounded_rectangle(
+        [px(left), px(top), px(right), px(bottom)],
+        radius=px(14),
+        fill=CARD,
+        outline=CARD_EDGE,
+        width=px(2),
+    )
+    d.rounded_rectangle(
+        [px(left), px(top), px(right), px(top + 40)],
+        radius=px(14),
+        fill=(18, 30, 52),
+    )
+    d.rectangle([px(left), px(top + 24), px(right), px(top + 40)], fill=(18, 30, 52))
+    for i, c in enumerate((RED, (250, 200, 90), (110, 220, 130))):
+        cx = left + 24 + i * 24
+        d.ellipse([px(cx - 6), px(top + 14), px(cx + 6), px(top + 26)], fill=c)
+    d.text((px(left + 120), px(top + 11)), "bash — mcp-recon", font=font(MONO, 17), fill=DIM)
+
+    rows = [
+        ("$ python tests/run_e2e.py", TEAL, True),
+        ("lab-vuln     findings=['injection','poisoning','ssrf','traversal']", MUTED, False),
+        ("lab-safe     findings=[]", (110, 220, 130), True),
+        ("acme-files   findings=['approval','traversal']", MUTED, False),
+        ("acme-ops     findings=['approval','injection']", MUTED, False),
+        ("acme-web     findings=['ssrf']", MUTED, False),
+        ("acme-crm     findings=['approval','authz']", MUTED, False),
+        ("acme-plugin  findings=['rugpull']", MUTED, False),
+        ("", TEXT, False),
+        ("E2E OK", (110, 220, 130), True),
+    ]
+    y = top + 64
+    for text, color, bold in rows:
+        if text:
+            f = font(MONO_B if bold else MONO, 21)
+            d.text((px(left + 28), px(y)), text, font=f, fill=color)
+        y += 48
+
+    finish(img, "e2e-output.png", w, h)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     header_terminal()
     header_diagram()
+    header_square()
+    proof_screenshot()

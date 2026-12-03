@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -72,6 +73,14 @@ def split_title(markdown: str) -> tuple[str, str]:
     return "Untitled", markdown.strip()
 
 
+def strip_local_images(markdown: str) -> tuple[str, int]:
+    """Remove repo-relative images; the API cannot fetch them. Upload those in
+    the Medium editor after the draft is created."""
+    pattern = r"!\[[^\]]*\]\((?!https?://)[^)]+\)\n?"
+    cleaned, count = re.subn(pattern, "", markdown)
+    return cleaned.strip(), count
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Publish a Markdown file to Medium.")
     parser.add_argument("--file", default="docs/medium-writeup.md")
@@ -92,6 +101,13 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"file not found: {path}")
 
     title, body = split_title(path.read_text(encoding="utf-8"))
+    body, dropped = strip_local_images(body)
+    if dropped:
+        print(
+            f"note: removed {dropped} local image reference(s); "
+            "add header-1.png and e2e-output.png in the Medium editor.",
+            file=sys.stderr,
+        )
     tags = [tag.strip() for tag in args.tags.split(",") if tag.strip()][:5]
     status = "public" if args.public else "draft"
 

@@ -1,5 +1,7 @@
 # mcp-recon
 
+![Your AI Assistant Can Read /etc/passwd](docs/header-1.png)
+
 Black-box security research harness for **MCP (Model Context Protocol)** servers.
 
 `mcp-recon` connects to an MCP server, inventories its tools, infers which
@@ -10,10 +12,12 @@ touching a third-party service.
 
 Author: [sudosheggs](https://github.com/sudosheggs) · License: MIT
 
-Writing: [Medium draft](docs/medium-writeup.md) · [paste-ready HTML](docs/medium-writeup.html) · [BSides CFP](docs/cfp-abstract.md)
+Article: **[Your AI Assistant Can Read /etc/passwd](docs/medium-writeup.md)** · [paste-ready HTML](docs/medium-writeup.html) · [square crop](docs/header-square.png) · [BSides CFP](docs/cfp-abstract.md)
 
 Publishing: `scripts/publish_medium.py` posts the writeup through the official
 Medium API using a `MEDIUM_TOKEN` integration token (never your password).
+Assets: `scripts/make_header.py` (header art + proof screenshot) and
+`scripts/md_to_html.py` (regenerate the paste-ready page).
 
 ---
 

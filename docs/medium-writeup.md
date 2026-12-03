@@ -1,6 +1,8 @@
-# Your AI Assistant Has Hands Now. Let's Talk About What It Can Grab.
+# Your AI Assistant Can Read /etc/passwd
 
-*A practical, plain-English look at securing MCP servers — with a deliberately broken lab you can run at home.*
+*A practical tour of MCP server security — with a deliberately broken lab you can run at home.*
+
+![Your AI Assistant Can Read /etc/passwd](header-1.png)
 
 ---
 
@@ -222,6 +224,8 @@ E2E OK
 ```
 
 That `lab-safe findings=[]` line is the one I care about most.
+
+![The end-to-end run: every vulnerable target fires, the hardened one stays silent](e2e-output.png)
 
 ---
 

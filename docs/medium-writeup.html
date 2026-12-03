@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Your AI Assistant Has Hands Now</title>
+<title>Your AI Assistant Can Read /etc/passwd</title>
 <style>
 body { max-width: 720px; margin: 40px auto; padding: 0 20px;
   font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -8,6 +8,7 @@ body { max-width: 720px; margin: 40px auto; padding: 0 20px;
 h1 { font-size: 2.1em; line-height: 1.2; margin-bottom: .2em; }
 h2 { font-size: 1.45em; margin-top: 1.8em; }
 h3 { font-size: 1.2em; }
+img { max-width: 100%; border-radius: 6px; }
 pre { background: #f4f4f4; padding: 14px 16px; border-radius: 6px; overflow-x: auto;
   font-size: 15px; line-height: 1.45; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -16,8 +17,9 @@ a { color: #1a73e8; }
 hr { border: none; border-top: 1px solid #ddd; margin: 2em 0; }
 </style></head>
 <body>
-<h1>Your AI Assistant Has Hands Now. Let&#x27;s Talk About What It Can Grab.</h1>
-<p><em>A practical, plain-English look at securing MCP servers — with a deliberately broken lab you can run at home.</em></p>
+<h1>Your AI Assistant Can Read /etc/passwd</h1>
+<p><em>A practical tour of MCP server security — with a deliberately broken lab you can run at home.</em></p>
+<p><img alt="Your AI Assistant Can Read /etc/passwd" src="header-1.png"></p>
 <hr>
 <p>Last year, when you gave an AI assistant a &quot;tool,&quot; you were mostly giving it a function. Maybe it could search a knowledge base. Maybe it could check the weather. The blast radius was small.</p>
 <p>That is not where we are anymore.</p>
@@ -136,6 +138,7 @@ acme-crm     findings=[&#x27;approval&#x27;,&#x27;authz&#x27;]
 acme-plugin  findings=[&#x27;rugpull&#x27;]
 E2E OK</code></pre>
 <p>That <code>lab-safe findings=[]</code> line is the one I care about most.</p>
+<p><img alt="The end-to-end run: every vulnerable target fires, the hardened one stays silent" src="e2e-output.png"></p>
 <hr>
 <h2>What &quot;fixed&quot; looks like</h2>
 <p>If you take one thing from this, take the fix table. None of it is exotic.</p>
