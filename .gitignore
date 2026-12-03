@@ -12,3 +12,7 @@ findings.md
 # Acme lab runtime state (flips the rug-pull server between launches).
 target/data/.poison_state
 
+# Never commit secrets. Medium integration tokens live in the environment.
+.env
+.env.*
+

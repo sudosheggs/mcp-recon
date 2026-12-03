@@ -12,6 +12,9 @@ Author: [sudosheggs](https://github.com/sudosheggs) · License: MIT
 
 Writing: [Medium draft](docs/medium-writeup.md) · [paste-ready HTML](docs/medium-writeup.html) · [BSides CFP](docs/cfp-abstract.md)
 
+Publishing: `scripts/publish_medium.py` posts the writeup through the official
+Medium API using a `MEDIUM_TOKEN` integration token (never your password).
+
 ---
 
 ## Why this exists
