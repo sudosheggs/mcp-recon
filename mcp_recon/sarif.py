@@ -4,6 +4,19 @@ from __future__ import annotations
 
 _LEVELS = {"Critical": "error", "High": "error", "Medium": "warning", "Low": "note"}
 
+# Map each probe/check to a real file in the repository so SARIF locations use
+# a relative `file` URI that GitHub code scanning accepts.
+_PROBE_FILES = {
+    "transport": "mcp_recon/remote.py",
+    "oauth": "mcp_recon/remote.py",
+    "shadow": "mcp_recon/shadow.py",
+}
+
+
+def _artifact_uri(finding: dict) -> str:
+    probe = finding.get("probe", "unknown")
+    return _PROBE_FILES.get(probe, f"mcp_recon/probes/{probe}.py")
+
 
 def to_sarif(findings: list[dict], tool_name: str = "mcp-recon") -> dict:
     rules: dict[str, dict] = {}
@@ -29,9 +42,8 @@ def to_sarif(findings: list[dict], tool_name: str = "mcp-recon") -> dict:
                 "locations": [
                     {
                         "physicalLocation": {
-                            "artifactLocation": {
-                                "uri": f"mcp://{finding.get('tool', 'unknown')}"
-                            }
+                            "artifactLocation": {"uri": _artifact_uri(finding)},
+                            "region": {"startLine": 1},
                         }
                     }
                 ],
