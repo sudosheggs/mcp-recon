@@ -8,3 +8,7 @@ __pycache__/
 evidence/*
 !evidence/.gitkeep
 findings.md
+
+# Acme lab runtime state (flips the rug-pull server between launches).
+target/data/.poison_state
+

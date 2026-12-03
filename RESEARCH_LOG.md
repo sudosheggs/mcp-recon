@@ -15,6 +15,23 @@ is itself part of the credibility of the project — keep it honest.
 
 ---
 
+### 2026-12-03 — Realistic Acme target lab + three new probes
+- Goal: remove the dependency on a third-party target and cover more of the
+  MCP attack surface.
+- Did: built `target/` — five intentionally vulnerable servers (files, ops,
+  web, crm, plugin) with fake PII, a flag file, and a fake metadata service.
+  Added `approval` (unapproved state changes), `authz` (candidate IDOR), and
+  `rugpull` (tool redefinition across sessions). Extended SSRF to try
+  `0.0.0.0`/decimal loopback and injection to defeat prefix allowlists.
+- Result: `tests/run_e2e.py` passes across 7 targets. Vulnerable labs fire
+  their expected probes; the hardened lab produces zero false positives;
+  stdio and streamable-HTTP both work.
+- Next: remote-transport lane (OAuth `redirect_uri`, token passthrough) and
+  cross-server tool shadowing. Then draft the public writeup + CFP from the
+  Acme findings.
+
+---
+
 ### 2026-12-03 — Project bootstrap
 - Goal: stand up the harness and validate it end-to-end.
 - Did: built `mcp_recon` (connect / inventory / scope / probes), a vulnerable

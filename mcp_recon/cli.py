@@ -49,8 +49,9 @@ async def _run(args) -> None:
     async with open_session(target) as session:
         tools = await inventory_from_session(session)
         save_inventory(run_dir, tools)
+        context = {"target": target, "open_session": open_session}
         for probe in probes:
-            found = await probe.run(session, tools)
+            found = await probe.run(session, tools, context)
             for finding in found:
                 save_finding(run_dir, finding)
             findings.extend(found)

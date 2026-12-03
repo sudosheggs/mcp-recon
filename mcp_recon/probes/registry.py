@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+from .approval import ApprovalProbe
+from .authz import AuthzProbe
 from .injection import InjectionProbe
 from .poisoning import PoisoningProbe
+from .rugpull import RugPullProbe
 from .ssrf import SSRFProbe
 from .traversal import TraversalProbe
 
-ALL_PROBES = [TraversalProbe(), InjectionProbe(), SSRFProbe(), PoisoningProbe()]
+ALL_PROBES = [
+    TraversalProbe(),
+    InjectionProbe(),
+    SSRFProbe(),
+    PoisoningProbe(),
+    ApprovalProbe(),
+    AuthzProbe(),
+    RugPullProbe(),
+]
 
 
 def get_probes(names=None):

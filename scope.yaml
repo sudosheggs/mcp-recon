@@ -6,6 +6,7 @@
 
 allow:
   local:
+    # --- toy labs -------------------------------------------------------
     - command: ".venv/bin/python"
       args: ["lab/vuln_server.py"]
       note: "Deliberately vulnerable local lab. Safe to attack."
@@ -13,9 +14,38 @@ allow:
       args: ["lab/safe_server.py"]
       note: "Hardened local lab. Used to calibrate false positives."
 
+    # --- Acme target environment (deliberately vulnerable) --------------
+    - command: ".venv/bin/python"
+      args: ["-m", "target.servers.files_server"]
+      note: "Acme lab: files server (traversal + unapproved write)"
+    - command: ".venv/bin/python"
+      args: ["-m", "target.servers.ops_server"]
+      note: "Acme lab: ops server (command injection + unapproved deploy)"
+    - command: ".venv/bin/python"
+      args: ["-m", "target.servers.web_server"]
+      note: "Acme lab: web server (SSRF filter bypass)"
+    - command: ".venv/bin/python"
+      args: ["-m", "target.servers.crm_server"]
+      note: "Acme lab: crm server (IDOR + unapproved refund)"
+    - command: ".venv/bin/python"
+      args: ["-m", "target.servers.poison_server"]
+      note: "Acme lab: plugin server (rug-pull)"
+
   remote:
     # Uncomment and edit only for a target you are authorized to test:
     # - url: "https://mcp.example.com/mcp"
     #   note: "authorized under <program/engagement>, scope confirmed <date>"
+
+    # --- Acme lab over streamable-HTTP (target/run_all.py) --------------
+    - url: "http://127.0.0.1:8101/mcp"
+      note: "Acme lab: files"
+    - url: "http://127.0.0.1:8102/mcp"
+      note: "Acme lab: ops"
+    - url: "http://127.0.0.1:8103/mcp"
+      note: "Acme lab: web"
+    - url: "http://127.0.0.1:8104/mcp"
+      note: "Acme lab: crm"
+    - url: "http://127.0.0.1:8105/mcp"
+      note: "Acme lab: plugin"
     - url: "http://127.0.0.1:8000/mcp"
-      note: "Local lab when started in streamable-http mode."
+      note: "Toy lab when started in streamable-http mode."

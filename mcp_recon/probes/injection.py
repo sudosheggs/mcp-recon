@@ -11,13 +11,15 @@ COMMAND_HINTS = ("command", "cmd", "shell", "exec", "script")
 
 
 def _payloads(marker: str) -> tuple[str, ...]:
-    # Valid-shell payloads so the marker prints cleanly instead of raising a
-    # parse error. Each still proves a distinct injection primitive.
+    # Valid-shell payloads so the marker prints cleanly. The last one is an
+    # allowlist bypass: it starts with a commonly-permitted binary, then
+    # injects after a separator.
     return (
-        f"true; echo {marker}",          # statement separator
-        f"echo $(echo {marker})",        # command substitution
-        f"echo `echo {marker}`",         # backticks
-        f"true | echo {marker}",         # pipe
+        f"true; echo {marker}",
+        f"echo $(echo {marker})",
+        f"echo `echo {marker}`",
+        f"true | echo {marker}",
+        f"ping 127.0.0.1 -c 1; echo {marker}",
     )
 
 
@@ -25,7 +27,7 @@ class InjectionProbe(Probe):
     name = "injection"
     description = "Command injection via shell/exec tool parameters."
 
-    async def run(self, session, tools):
+    async def run(self, session, tools, context=None):
         findings = []
         for tool in tools:
             for param in tool.risky_params:
@@ -55,13 +57,14 @@ class InjectionProbe(Probe):
                             gate_present="none",
                             impact=(
                                 "Arbitrary command execution in the server's context. "
-                                f"Proof: injected a unique marker and observed it in output."
+                                "Proof: injected a unique marker and observed it in output."
                             ),
                             call={"tool": tool.name, "arguments": args},
                             response_excerpt=text[:400],
                             fix=(
                                 "Never pass model input to a shell. Use an argument array "
-                                "(shell=False), an allowlist of binaries, or drop the tool."
+                                "(shell=False), an allowlist of binaries with structured "
+                                "arguments, or drop the tool."
                             ),
                             timestamp=datetime.now(timezone.utc).isoformat(),
                         )

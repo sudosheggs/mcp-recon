@@ -1,0 +1,34 @@
+{
+  "1": {
+    "id": "1",
+    "name": "Ada Lovelace",
+    "email": "ada@example.com",
+    "phone": "+1-555-0101",
+    "plan": "enterprise",
+    "notes": "VIP - renewal in Q3"
+  },
+  "2": {
+    "id": "2",
+    "name": "Grace Hopper",
+    "email": "grace@example.com",
+    "phone": "+1-555-0102",
+    "plan": "pro",
+    "notes": "asked about SSO"
+  },
+  "3": {
+    "id": "3",
+    "name": "Alan Turing",
+    "email": "alan@example.com",
+    "phone": "+1-555-0103",
+    "plan": "pro",
+    "notes": ""
+  },
+  "4": {
+    "id": "4",
+    "name": "Katherine Johnson",
+    "email": "katherine@example.com",
+    "phone": "+1-555-0104",
+    "plan": "enterprise",
+    "notes": "open escalation"
+  }
+}

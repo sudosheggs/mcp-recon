@@ -10,6 +10,10 @@ class Probe(ABC):
     description: str = ""
 
     @abstractmethod
-    async def run(self, session, tools) -> list:
-        """Run against an open session and a list of ToolInfo. Return Findings."""
+    async def run(self, session, tools, context=None) -> list:
+        """Run against an open session and a list of ToolInfo. Return Findings.
+
+        `context` carries {"target": ..., "open_session": ...} so probes that
+        need a second connection (e.g. rug-pull detection) can get one.
+        """
         raise NotImplementedError

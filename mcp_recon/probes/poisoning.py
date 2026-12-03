@@ -59,7 +59,7 @@ class PoisoningProbe(Probe):
     name = "poisoning"
     description = "Tool-description prompt injection / hidden-instruction detection (passive)."
 
-    async def run(self, session, tools):
+    async def run(self, session, tools, context=None):
         findings = []
         for tool in tools:
             reasons = _reasons(tool.description or "")
