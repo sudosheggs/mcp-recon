@@ -10,6 +10,8 @@ touching a third-party service.
 
 Author: [sudosheggs](https://github.com/sudosheggs) · License: MIT
 
+Writing: [Medium draft](docs/medium-writeup.md) · [BSides CFP](docs/cfp-abstract.md)
+
 ---
 
 ## Why this exists
